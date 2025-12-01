@@ -1,6 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { Response } from 'express';
-
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UserCourseCertificate } from '../certificate/entities/user_course_certificate';
@@ -27,10 +26,8 @@ export class UserCertificateService {
     request: any,
   ) {
     let apiId = 'api.create.userEnrollment';
-    // Extract tenantId from request (validated by TenantGuard)
     const tenantId = request.tenantId;
     try {
-      // Save the user certificate object to the database
       let data = new UserCourseCertificate();
       data.userId = createUserCertificateDto.userId;
       data.courseId = createUserCertificateDto.courseId;
@@ -39,7 +36,6 @@ export class UserCertificateService {
       data.createdOn = new Date();
       data.updatedOn = new Date();
 
-      //check if record with tenantId, userId and courseId exist
       const userCertificate =
         await this.userCourseCertificateRepository.findOne({
           where: {
@@ -81,9 +77,9 @@ export class UserCertificateService {
       );
     }
   }
+
   async updateUserStatusForCourse(data, response, request: any) {
     let apiId = 'api.update.courseStatus';
-    // Extract tenantId from request (validated by TenantGuard)
     const tenantId = request.tenantId;
     if (!data.status) {
       data.status = 'completed';
@@ -148,9 +144,9 @@ export class UserCertificateService {
       );
     }
   }
+
   async fetchUserStatusForCourse(data, response, request: any) {
     let apiId = 'api.get.courseStatus';
-    // Extract tenantId from request (validated by TenantGuard)
     const tenantId = request.tenantId;
     try {
       const userCertificate =
@@ -193,6 +189,7 @@ export class UserCertificateService {
       );
     }
   }
+
   async searchUsersCourses(searchObj, response, request) {
     const filters = searchObj.filters;
     let apiId = 'api.get.searchList';
@@ -202,12 +199,9 @@ export class UserCertificateService {
           'UserCourseCertificate',
         );
 
-      // Dynamically build query based on filters object
       Object.keys(filters).forEach((key) => {
         const value = filters[key];
-
         if (Array.isArray(value) && value.length > 0) {
-          // Array filter - use IN clause
           queryBuilder.andWhere(
             `UserCourseCertificate.${key} IN (:...${key})`,
             {
@@ -215,31 +209,24 @@ export class UserCertificateService {
             },
           );
         } else if (value) {
-          // Single value filter - use equality
           queryBuilder.andWhere(`UserCourseCertificate.${key} = :${key}`, {
             [key]: value,
           });
         }
       });
       const count = await queryBuilder.getCount();
-      
-      // Apply limit and offset if provided in request body
       if (searchObj.limit !== undefined) {
         queryBuilder.limit(searchObj.limit);
       }
       if (searchObj.offset !== undefined) {
         queryBuilder.offset(searchObj.offset);
       }
-      
       const result = await queryBuilder.getMany();
       this.loggerService.log('Users status for courses fetched successfully');
       return APIResponse.success(
         response,
         apiId,
-        {
-          data: result,
-          count: count,
-        },
+        { data: result, count: count },
         HttpStatus.OK,
         'Users status for courses fetched successfully',
       );
@@ -257,17 +244,15 @@ export class UserCertificateService {
       );
     }
   }
-  //import user
+
   async importUserDataForCertificate(
     createUserCertificateDto: CreateUserCourseCertificateDto,
     response: Response,
     request: any,
   ) {
     let apiId = 'api.import.userCertificate';
-    // Extract tenantId from request (validated by TenantGuard)
     const tenantId = request.tenantId;
     try {
-      //check if record with tenantId, userId and courseId exist
       const userCertificate =
         await this.userCourseCertificateRepository.findOne({
           where: {
@@ -307,6 +292,7 @@ export class UserCertificateService {
       );
     }
   }
+
   private async publishUserCourseEvent(
     eventType: 'course_created' | 'course_updated',
     data: any,
@@ -315,7 +301,6 @@ export class UserCertificateService {
     try {
       await this.kafkaService.publishUserCourseEvent(eventType, data, courseId);
     } catch (error) {
-      // Handle/log error silently
       this.loggerService.error(
         `Error while publishing user course event for ${eventType}`,
         error,
@@ -323,3 +308,4 @@ export class UserCertificateService {
     }
   }
 }
+

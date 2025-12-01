@@ -5,9 +5,9 @@ import {
   ApiOkResponse,
 } from '@nestjs/swagger';
 import { Response } from 'express';
-import { UserCertificateService } from './user_certificate.service..js';
-import { CreateCertificateDto } from './dto/create-user-certificate-dto.js';
-import { CreateUserCourseCertificateDto } from './dto/create-user-course-certificate.dto.js';
+import { UserCertificateService } from './user_certificate.service';
+import { CreateCertificateDto } from './dto/create-user-certificate-dto';
+import { CreateUserCourseCertificateDto } from './dto/create-user-course-certificate.dto';
 import { TenantGuard } from 'src/common/guards/tenant.guard';
 
 @Controller('user_certificate')
